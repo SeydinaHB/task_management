@@ -19,3 +19,30 @@ class TaskList(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Membership(models.Model):
+    task_list = models.ForeignKey(
+        TaskList,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        verbose_name="liste",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        verbose_name="utilisateur",
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task_list", "user"],
+                name="unique_member_per_list",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} dans {self.task_list}"
