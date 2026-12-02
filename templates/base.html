@@ -28,8 +28,15 @@
     <div class="main-column">
       <header class="topbar">
         <span class="workspace-name">Collaborative task management</span>
-        <span class="user-placeholder">Account area</span>
-      </header>
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}" style="display:inline">
+    {% csrf_token %}
+    <span>{{ user.username }}</span>
+    <button type="submit">Se déconnecter</button>
+  </form>
+{% else %}
+  <a href="{% url 'login' %}">Se connecter</a>
+{% endif %}      </header>
       <main id="main-content" class="content">
         {% block content %}{% endblock %}
       </main>
