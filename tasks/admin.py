@@ -1,3 +1,8 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Comment, Membership, Task, TaskList
+
+admin.site.register(TaskList)
+admin.site.register(Membership)
+admin.site.register(Task)
+admin.site.register(Comment)
