@@ -9,7 +9,7 @@
     <h1>Keep the team moving</h1>
     <p class="intro">Organize work into lists, assign owners, and follow progress together.</p>
   </div>
-  <div class="action-placeholder">Create task list action</div>
+  <a href="{% url 'list_create' %}">+ Nouvelle liste</a>
 </div>
 
 <section aria-labelledby="lists-heading">
@@ -20,18 +20,18 @@
     </div>
     <span class="section-hint">Lists available to this member</span>
   </div>
-  {# TODO: loop over task_lists; render a linked card with title, description, members, and progress. #}
   <div class="card-grid">
-    <div class="placeholder-card">
-      <span class="placeholder-icon" aria-hidden="true">▦</span>
-      <h3>Task list cards</h3>
-      <p>Place each list's name, short description, member count, and completion progress here.</p>
-    </div>
-    <div class="placeholder-card muted">
-      <span class="placeholder-icon" aria-hidden="true">＋</span>
-      <h3>Empty state</h3>
-      <p>When no lists exist, invite the member to create the first one.</p>
-    </div>
+    {% for task_list in task_lists %}
+      <div class="placeholder-card">
+        <h3><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a></h3>        <p>{{ task_list.description|default:"Aucune description." }}</p>
+        <p>{{ task_list.member_count }} membre{{ task_list.member_count|pluralize }}</p>
+      </div>
+    {% empty %}
+      <div class="placeholder-card muted">
+        <h3>Aucune liste pour le moment</h3>
+        <p>Crée ta première liste pour commencer.</p>
+      </div>
+    {% endfor %}
   </div>
 </section>
 
@@ -42,7 +42,13 @@
       <h2 id="assigned-heading">Assigned to me</h2>
     </div>
   </div>
-  {# TODO: show only tasks assigned to the signed-in member, with status and due date. #}
-  <div class="placeholder-row">Assigned task items appear here.</div>
+  {% for task in assigned_tasks %}
+    <div class="placeholder-row">
+      {{ task.title }} · {{ task.get_status_display }}
+      {% if task.due_at %}· échéance {{ task.due_at|date:"d/m/Y" }}{% endif %}
+    </div>
+  {% empty %}
+    <div class="placeholder-row">Aucune tâche qui t'est attribuée.</div>
+  {% endfor %}
 </section>
 {% endblock %}

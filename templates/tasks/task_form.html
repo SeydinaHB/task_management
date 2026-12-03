@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle tâche · Taskspace{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a> <span aria-hidden="true">/</span> Nouvelle tâche</div>
+<h1>Nouvelle tâche</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Créer la tâche</button>
+  <a href="{% url 'list_detail' task_list.pk %}">Annuler</a>
+</form>
+{% endblock %}

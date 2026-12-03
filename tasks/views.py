@@ -1,12 +1,39 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.shortcuts import redirect, render
+from django.db.models import Count
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import TaskForm, TaskListForm
+from .models import Membership, Task, TaskList
 
 
 @login_required
 def dashboard(request):
-    return render(request, "tasks/dashboard.html")
+    task_lists = (
+        TaskList.objects.filter(memberships__user=request.user)
+        .annotate(member_count=Count("memberships", distinct=True))
+        .distinct()
+    )
+    assigned_tasks = Task.objects.filter(assignee=request.user).exclude(
+        status=Task.Status.DONE
+    )
+    return render(
+        request,
+        "tasks/dashboard.html",
+        {"task_lists": task_lists, "assigned_tasks": assigned_tasks},
+    )
+
+
+@login_required
+def list_create(request):
+    form = TaskListForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        task_list = form.save(commit=False)
+        task_list.owner = request.user
+        task_list.save()
+        Membership.objects.create(task_list=task_list, user=request.user)
+        return redirect("dashboard")
+    return render(request, "tasks/list_form.html", {"form": form})
 
 
 def signup(request):
@@ -18,3 +45,43 @@ def signup(request):
         login(request, user)
         return redirect("dashboard")
     return render(request, "registration/signup.html", {"form": form})
+
+
+@login_required
+def list_detail(request, pk):
+    task_list = get_object_or_404(
+        TaskList, pk=pk, memberships__user=request.user
+    )
+    tasks = task_list.tasks.select_related("assignee")
+    total = tasks.count()
+    done = tasks.filter(status=Task.Status.DONE).count()
+    members = task_list.memberships.select_related("user")
+    return render(
+        request,
+        "tasks/list_detail.html",
+        {
+            "task_list": task_list,
+            "tasks": tasks,
+            "members": members,
+            "total": total,
+            "done": done,
+        },
+    )
+
+@login_required
+def task_create(request, pk):
+    task_list = get_object_or_404(
+        TaskList, pk=pk, memberships__user=request.user
+    )
+    form = TaskForm(request.POST or None, task_list=task_list)
+    if request.method == "POST" and form.is_valid():
+        task = form.save(commit=False)
+        task.task_list = task_list
+        task.created_by = request.user
+        task.save()
+        return redirect("list_detail", pk=task_list.pk)
+    return render(
+        request,
+        "tasks/task_form.html",
+        {"form": form, "task_list": task_list},
+    )

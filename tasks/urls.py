@@ -8,4 +8,7 @@ urlpatterns = [
     path("inscription/", views.signup, name="signup"),
     path("connexion/", auth_views.LoginView.as_view(), name="login"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
+    path("listes/nouvelle/", views.list_create, name="list_create"),
+    path("listes/<int:pk>/", views.list_detail, name="list_detail"),
+    path("listes/<int:pk>/taches/nouvelle/", views.task_create, name="task_create"),
 ]
