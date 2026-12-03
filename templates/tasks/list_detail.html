@@ -44,9 +44,15 @@
     {% for membership in members %}
       <div class="placeholder-row">
         {{ membership.user.username }}
-        {% if membership.user == task_list.owner %}(propriétaire){% endif %}
-      </div>
-    {% endfor %}
+        {% if membership.user == task_list.owner %}(propriétaire){% elif is_owner %}<a href="{% url 'member_remove' task_list.pk membership.user.pk %}">Retirer</a>{% endif %}      </div>
+      {% endfor %}
+    {% if is_owner %}
+      <form method="post">
+        {% csrf_token %}
+        {{ invite_form.as_p }}
+        <button type="submit">Inviter</button>
+      </form>
+    {% endif %}
   </aside>
 </div>
 {% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Retirer un membre · Taskspace{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a> <span aria-hidden="true">/</span> Retirer un membre</div>
+<h1>Retirer {{ member.username }} ?</h1>
+<p>
+  {{ member.username }} perdra immédiatement l'accès à la liste « {{ task_list.name }} ».
+  Ses commentaires seront conservés.
+  {% if assigned_count %}
+    Ses {{ assigned_count }} tâche{{ assigned_count|pluralize }} attribuée{{ assigned_count|pluralize }} deviendr{{ assigned_count|pluralize:"a,ont" }} non attribuée{{ assigned_count|pluralize }}.
+  {% else %}
+    Aucune tâche ne lui est attribuée.
+  {% endif %}
+</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Confirmer le retrait</button>
+  <a href="{% url 'list_detail' task_list.pk %}">Annuler</a>
+</form>
+{% endblock %}

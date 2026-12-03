@@ -118,3 +118,32 @@ def task_detail(request, pk):
             "comment_form": comment_form,
         },
     )
+
+    @login_required
+def member_remove(request, pk, user_id):
+    task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
+    membership = get_object_or_404(
+        Membership.objects.select_related("user"),
+        task_list=task_list,
+        user_id=user_id,
+    )
+    if membership.user == task_list.owner:
+        return redirect("list_detail", pk=task_list.pk)
+    assigned_count = Task.objects.filter(
+        task_list=task_list, assignee=membership.user
+    ).count()
+    if request.method == "POST":
+        Task.objects.filter(
+            task_list=task_list, assignee=membership.user
+        ).update(assignee=None)
+        membership.delete()
+        return redirect("list_detail", pk=task_list.pk)
+    return render(
+        request,
+        "tasks/member_confirm_remove.html",
+        {
+            "task_list": task_list,
+            "member": membership.user,
+            "assigned_count": assigned_count,
+        },
+    )
