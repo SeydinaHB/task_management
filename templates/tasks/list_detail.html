@@ -26,8 +26,7 @@
       <div class="task-placeholder">
         <span class="task-check" aria-hidden="true"></span>
         <div>
-          <strong>{{ task.title }}</strong>
-          <p>
+          <strong><a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a></strong>          <p>
             {% if task.assignee %}{{ task.assignee.username }}{% else %}Non attribuée{% endif %}
             {% if task.due_at %}· échéance {{ task.due_at|date:"d/m/Y" }}{% endif %}
           </p>

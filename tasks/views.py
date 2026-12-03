@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import TaskForm, TaskListForm
+from .forms import CommentForm, TaskForm, TaskListForm
 from .models import Membership, Task, TaskList
 
 
@@ -84,4 +84,37 @@ def task_create(request, pk):
         request,
         "tasks/task_form.html",
         {"form": form, "task_list": task_list},
+    )
+
+@login_required
+def task_detail(request, pk):
+    task = get_object_or_404(
+        Task.objects.select_related("task_list", "assignee"),
+        pk=pk,
+        task_list__memberships__user=request.user,
+    )
+    comment_form = CommentForm()
+    if request.method == "POST":
+        if "status" in request.POST:
+            status = request.POST.get("status")
+            if status in Task.Status.values:
+                task.status = status
+                task.save()
+            return redirect("task_detail", pk=task.pk)
+        comment_form = CommentForm(request.POST)
+        if comment_form.is_valid():
+            comment = comment_form.save(commit=False)
+            comment.task = task
+            comment.author = request.user
+            comment.save()
+            return redirect("task_detail", pk=task.pk)
+    return render(
+        request,
+        "tasks/task_detail.html",
+        {
+            "task": task,
+            "statuses": Task.Status.choices,
+            "comments": task.comments.select_related("author"),
+            "comment_form": comment_form,
+        },
     )

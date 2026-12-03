@@ -11,4 +11,5 @@ urlpatterns = [
     path("listes/nouvelle/", views.list_create, name="list_create"),
     path("listes/<int:pk>/", views.list_detail, name="list_detail"),
     path("listes/<int:pk>/taches/nouvelle/", views.task_create, name="task_create"),
+    path("taches/<int:pk>/", views.task_detail, name="task_detail"),
 ]

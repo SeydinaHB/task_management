@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from .models import Task, TaskList
+from .models import Comment, Task, TaskList
 
 
 class TaskListForm(forms.ModelForm):
@@ -32,3 +32,11 @@ class TaskForm(forms.ModelForm):
         )
         self.fields["assignee"].required = False
         self.fields["assignee"].empty_label = "Non attribuée"
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["body"]
+        labels = {"body": "Votre commentaire"}
+        widgets = {"body": forms.Textarea(attrs={"rows": 3})}
