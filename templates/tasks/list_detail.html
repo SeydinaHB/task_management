@@ -13,8 +13,10 @@
   </div>
   <div>
     <a href="{% url 'task_create' task_list.pk %}">+ Ajouter une tâche</a>
-    {% if is_owner %}<a href="{% url 'list_edit' task_list.pk %}">Modifier la liste</a>{% endif %}
-  </div></div>
+    {% if is_owner %}
+      <a href="{% url 'list_edit' task_list.pk %}">Modifier la liste</a>
+      <a href="{% url 'list_delete' task_list.pk %}">Supprimer la liste</a>
+    {% endif %}  </div></div>
 
 <div class="detail-grid">
   <section class="panel" aria-labelledby="tasks-heading">

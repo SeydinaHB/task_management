@@ -1,7 +1,7 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CommentForm, InviteMemberForm, TaskForm, TaskListForm
@@ -10,10 +10,16 @@ from .models import Membership, Task, TaskList
 
 @login_required
 def dashboard(request):
-    task_lists = (
-        TaskList.objects.filter(memberships__user=request.user)
-        .annotate(member_count=Count("memberships", distinct=True))
-        .distinct()
+    task_lists = TaskList.objects.filter(
+        pk__in=Membership.objects.filter(user=request.user).values("task_list")
+    ).annotate(
+        member_count=Count("memberships", distinct=True),
+        task_total=Count("tasks", distinct=True),
+        task_done=Count(
+            "tasks",
+            filter=Q(tasks__status=Task.Status.DONE),
+            distinct=True,
+        ),
     )
     assigned_tasks = Task.objects.filter(assignee=request.user).exclude(
         status=Task.Status.DONE
@@ -84,6 +90,37 @@ def list_detail(request, pk):
 
 
 @login_required
+def list_edit(request, pk):
+    task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
+    form = TaskListForm(request.POST or None, instance=task_list)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("list_detail", pk=task_list.pk)
+    return render(
+        request,
+        "tasks/list_form.html",
+        {"form": form, "task_list": task_list, "editing": True},
+    )
+
+
+@login_required
+def list_delete(request, pk):
+    task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
+    if request.method == "POST":
+        task_list.delete()
+        return redirect("dashboard")
+    return render(
+        request,
+        "tasks/list_confirm_delete.html",
+        {
+            "task_list": task_list,
+            "task_count": task_list.tasks.count(),
+            "member_count": task_list.memberships.count(),
+        },
+    )
+
+
+@login_required
 def task_create(request, pk):
     task_list = get_object_or_404(
         TaskList, pk=pk, memberships__user=request.user
@@ -137,6 +174,31 @@ def task_detail(request, pk):
 
 
 @login_required
+def task_edit(request, pk):
+    task = get_object_or_404(
+        Task.objects.select_related("task_list"),
+        pk=pk,
+        task_list__memberships__user=request.user,
+    )
+    form = TaskForm(
+        request.POST or None, instance=task, task_list=task.task_list
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("task_detail", pk=task.pk)
+    return render(
+        request,
+        "tasks/task_form.html",
+        {
+            "form": form,
+            "task_list": task.task_list,
+            "task": task,
+            "editing": True,
+        },
+    )
+
+
+@login_required
 def member_remove(request, pk, user_id):
     task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
     membership = get_object_or_404(
@@ -162,40 +224,5 @@ def member_remove(request, pk, user_id):
             "task_list": task_list,
             "member": membership.user,
             "assigned_count": assigned_count,
-        },
-    )
-@login_required
-def list_edit(request, pk):
-    task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
-    form = TaskListForm(request.POST or None, instance=task_list)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("list_detail", pk=task_list.pk)
-    return render(
-        request,
-        "tasks/list_form.html",
-        {"form": form, "task_list": task_list, "editing": True},
-    )
-@login_required
-def task_edit(request, pk):
-    task = get_object_or_404(
-        Task.objects.select_related("task_list"),
-        pk=pk,
-        task_list__memberships__user=request.user,
-    )
-    form = TaskForm(
-        request.POST or None, instance=task, task_list=task.task_list
-    )
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("task_detail", pk=task.pk)
-    return render(
-        request,
-        "tasks/task_form.html",
-        {
-            "form": form,
-            "task_list": task.task_list,
-            "task": task,
-            "editing": True,
         },
     )

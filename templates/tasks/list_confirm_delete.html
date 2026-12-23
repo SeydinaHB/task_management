@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Supprimer la liste · Taskspace{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a> <span aria-hidden="true">/</span> Supprimer</div>
+<h1>Supprimer « {{ task_list.name }} » ?</h1>
+<p>
+  Cette action est définitive. Seront supprimés : {{ task_count }} tâche{{ task_count|pluralize }},
+  tous leurs commentaires, et l'accès de {{ member_count }} membre{{ member_count|pluralize }}.
+</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Supprimer définitivement</button>
+  <a href="{% url 'list_detail' task_list.pk %}">Annuler</a>
+</form>
+{% endblock %}

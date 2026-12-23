@@ -25,7 +25,7 @@
       <div class="placeholder-card">
         <h3><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a></h3>        <p>{{ task_list.description|default:"Aucune description." }}</p>
         <p>{{ task_list.member_count }} membre{{ task_list.member_count|pluralize }}</p>
-      </div>
+        <p>{{ task_list.task_done }} sur {{ task_list.task_total }} tâche{{ task_list.task_total|pluralize }} terminée{{ task_list.task_done|pluralize }}</p>      </div>
     {% empty %}
       <div class="placeholder-card muted">
         <h3>Aucune liste pour le moment</h3>
