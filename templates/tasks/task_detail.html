@@ -11,8 +11,9 @@
 <div class="page-heading">
   <div>
     <p class="eyebrow">Détail de la tâche</p>
-    <h1>{{ task.title }}</h1>
+       <h1>{{ task.title }}</h1>
   </div>
+  <a href="{% url 'task_edit' task.pk %}">Modifier la tâche</a>
 </div>
 
 <div class="detail-grid">

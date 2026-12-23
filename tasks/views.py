@@ -164,3 +164,38 @@ def member_remove(request, pk, user_id):
             "assigned_count": assigned_count,
         },
     )
+@login_required
+def list_edit(request, pk):
+    task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
+    form = TaskListForm(request.POST or None, instance=task_list)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("list_detail", pk=task_list.pk)
+    return render(
+        request,
+        "tasks/list_form.html",
+        {"form": form, "task_list": task_list, "editing": True},
+    )
+@login_required
+def task_edit(request, pk):
+    task = get_object_or_404(
+        Task.objects.select_related("task_list"),
+        pk=pk,
+        task_list__memberships__user=request.user,
+    )
+    form = TaskForm(
+        request.POST or None, instance=task, task_list=task.task_list
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("task_detail", pk=task.pk)
+    return render(
+        request,
+        "tasks/task_form.html",
+        {
+            "form": form,
+            "task_list": task.task_list,
+            "task": task,
+            "editing": True,
+        },
+    )

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Nouvelle tâche · Taskspace{% endblock %}
+{% block title %}{% if editing %}Modifier la tâche{% else %}Nouvelle tâche{% endif %} · Taskspace{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a> <span aria-hidden="true">/</span> Nouvelle tâche</div>
-<h1>Nouvelle tâche</h1>
+<div class="breadcrumb"><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a> <span aria-hidden="true">/</span> {% if editing %}Modifier la tâche{% else %}Nouvelle tâche{% endif %}</div>
+<h1>{% if editing %}Modifier la tâche{% else %}Nouvelle tâche{% endif %}</h1>
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Créer la tâche</button>
-  <a href="{% url 'list_detail' task_list.pk %}">Annuler</a>
+  <button type="submit">{% if editing %}Enregistrer{% else %}Créer la tâche{% endif %}</button>
+  <a href="{% if editing %}{% url 'task_detail' task.pk %}{% else %}{% url 'list_detail' task_list.pk %}{% endif %}">Annuler</a>
 </form>
 {% endblock %}

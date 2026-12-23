@@ -12,9 +12,7 @@ urlpatterns = [
     path("listes/<int:pk>/", views.list_detail, name="list_detail"),
     path("listes/<int:pk>/taches/nouvelle/", views.task_create, name="task_create"),
     path("taches/<int:pk>/", views.task_detail, name="task_detail"),
-    path(
-        "listes/<int:pk>/membres/<int:user_id>/retirer/",
-        views.member_remove,
-        name="member_remove",
-    ),
+    path("listes/<int:pk>/membres/<int:user_id>/retirer/", views.member_remove,name="member_remove" ),
+    path("listes/<int:pk>/modifier/", views.list_edit, name="list_edit"),
+    path("taches/<int:pk>/modifier/", views.task_edit, name="task_edit"),
 ]

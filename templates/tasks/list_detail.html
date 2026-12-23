@@ -11,8 +11,10 @@
     <p class="intro">{{ task_list.description|default:"Aucune description." }}</p>
       <p>{{ done }} sur {{ total }} tâche{{ total|pluralize }} terminée{{ done|pluralize }}</p>
   </div>
-  <a href="{% url 'task_create' task_list.pk %}">+ Ajouter une tâche</a>
-</div>
+  <div>
+    <a href="{% url 'task_create' task_list.pk %}">+ Ajouter une tâche</a>
+    {% if is_owner %}<a href="{% url 'list_edit' task_list.pk %}">Modifier la liste</a>{% endif %}
+  </div></div>
 
 <div class="detail-grid">
   <section class="panel" aria-labelledby="tasks-heading">

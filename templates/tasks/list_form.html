@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Nouvelle liste · Taskspace{% endblock %}
+{% block title %}{% if editing %}Modifier la liste{% else %}Nouvelle liste{% endif %} · Taskspace{% endblock %}
 {% block content %}
-<h1>Nouvelle liste de tâches</h1>
+<h1>{% if editing %}Modifier la liste{% else %}Nouvelle liste de tâches{% endif %}</h1>
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Créer la liste</button>
-  <a href="{% url 'dashboard' %}">Annuler</a>
+  <button type="submit">{% if editing %}Enregistrer{% else %}Créer la liste{% endif %}</button>
+  <a href="{% if editing %}{% url 'list_detail' task_list.pk %}{% else %}{% url 'dashboard' %}{% endif %}">Annuler</a>
 </form>
 {% endblock %}
