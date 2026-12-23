@@ -3,7 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import CommentForm, TaskForm, TaskListForm
+
+from .forms import CommentForm, InviteMemberForm, TaskForm, TaskListForm
 from .models import Membership, Task, TaskList
 
 
@@ -52,6 +53,17 @@ def list_detail(request, pk):
     task_list = get_object_or_404(
         TaskList, pk=pk, memberships__user=request.user
     )
+    is_owner = task_list.owner == request.user
+    invite_form = None
+    if is_owner:
+        invite_form = InviteMemberForm(
+            request.POST or None, task_list=task_list
+        )
+        if request.method == "POST" and invite_form.is_valid():
+            Membership.objects.create(
+                task_list=task_list, user=invite_form.user
+            )
+            return redirect("list_detail", pk=task_list.pk)
     tasks = task_list.tasks.select_related("assignee")
     total = tasks.count()
     done = tasks.filter(status=Task.Status.DONE).count()
@@ -65,8 +77,11 @@ def list_detail(request, pk):
             "members": members,
             "total": total,
             "done": done,
+            "is_owner": is_owner,
+            "invite_form": invite_form,
         },
     )
+
 
 @login_required
 def task_create(request, pk):
@@ -85,6 +100,7 @@ def task_create(request, pk):
         "tasks/task_form.html",
         {"form": form, "task_list": task_list},
     )
+
 
 @login_required
 def task_detail(request, pk):
@@ -119,7 +135,8 @@ def task_detail(request, pk):
         },
     )
 
-    @login_required
+
+@login_required
 def member_remove(request, pk, user_id):
     task_list = get_object_or_404(TaskList, pk=pk, owner=request.user)
     membership = get_object_or_404(
