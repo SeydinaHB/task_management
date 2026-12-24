@@ -1,10 +1,8 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q , F
 from django.shortcuts import get_object_or_404, redirect, render
-
-from .forms import CommentForm, InviteMemberForm, TaskForm, TaskListForm
+from .forms import CommentForm, InviteMemberForm, SignupForm, TaskForm, TaskListForm
 from .models import Membership, Task, TaskList
 
 
@@ -91,7 +89,7 @@ def list_create(request):
 def signup(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    form = UserCreationForm(request.POST or None)
+    form = SignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
