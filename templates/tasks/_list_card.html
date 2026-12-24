@@ -1,0 +1,9 @@
+<div class="placeholder-card">
+  <h3><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a></h3>
+  <p>{{ task_list.description|default:"Aucune description."|truncatechars:90 }}</p>
+  <p>
+    {{ task_list.member_count }} membre{{ task_list.member_count|pluralize }}
+    · {{ task_list.task_done }} sur {{ task_list.task_total }} tâche{{ task_list.task_total|pluralize }} terminée{{ task_list.task_done|pluralize }}
+  </p>
+  <div class="progress" role="img" aria-label="Progression de la liste"><span style="width: {% widthratio task_list.task_done task_list.task_total 100 %}%"></span></div>
+</div>

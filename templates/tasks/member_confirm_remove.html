@@ -14,7 +14,7 @@
 </p>
 <form method="post">
   {% csrf_token %}
-  <button type="submit">Confirmer le retrait</button>
+  <button type="submit" class="danger">Confirmer le retrait</button>
   <a href="{% url 'list_detail' task_list.pk %}">Annuler</a>
 </form>
 {% endblock %}

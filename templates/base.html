@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,16 +8,16 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> Taskspace</div>
       <p class="sidebar-label">Workspace</p>
       <nav class="side-nav" aria-label="Main">
-        {# TODO: replace labels with named Django URL links when routes exist. #}
-        <span class="nav-current">Overview</span>
-        <span>Task lists</span>
-        <span>Assigned to me</span>
+                <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="nav-current" aria-current="page"{% endif %}><i aria-hidden="true">⌂</i> Accueil</a>
+        <a href="{% url 'list_index' %}" {% if request.resolver_match.url_name == 'list_index' %}class="nav-current" aria-current="page"{% endif %}><i aria-hidden="true">☰</i> Mes listes</a>
+        <a href="{% url 'my_tasks' %}" {% if request.resolver_match.url_name == 'my_tasks' %}class="nav-current" aria-current="page"{% endif %}><i aria-hidden="true">✓</i> Mes tâches</a>
+        <a href="{% url 'list_create' %}"><i aria-hidden="true">＋</i> Nouvelle liste</a>
       </nav>
       <div class="sidebar-note">
         <strong>Team space</strong>
@@ -26,17 +26,19 @@
     </aside>
 
     <div class="main-column">
-      <header class="topbar">
+           <header class="topbar">
         <span class="workspace-name">Collaborative task management</span>
-{% if user.is_authenticated %}
-  <form method="post" action="{% url 'logout' %}" style="display:inline">
-    {% csrf_token %}
-    <span>{{ user.username }}</span>
-    <button type="submit">Se déconnecter</button>
-  </form>
-{% else %}
-  <a href="{% url 'login' %}">Se connecter</a>
-{% endif %}      </header>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}" class="account">
+            {% csrf_token %}
+            <span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+            <span class="account-name">{{ user.username }}</span>
+            <button type="submit">Se déconnecter</button>
+          </form>
+        {% else %}
+          <span class="account"><a href="{% url 'login' %}">Se connecter</a> · <a href="{% url 'signup' %}">Créer un compte</a></span>
+        {% endif %}
+      </header>
       <main id="main-content" class="content">
         {% block content %}{% endblock %}
       </main>

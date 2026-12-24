@@ -16,4 +16,6 @@ urlpatterns = [
     path("listes/<int:pk>/modifier/", views.list_edit, name="list_edit"),
     path("taches/<int:pk>/modifier/", views.task_edit, name="task_edit"),
     path("listes/<int:pk>/supprimer/", views.list_delete, name="list_delete"),
+    path("listes/", views.list_index, name="list_index"),
+    path("mes-taches/", views.my_tasks, name="my_tasks"),
 ]

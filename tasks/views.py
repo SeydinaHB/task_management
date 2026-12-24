@@ -1,17 +1,16 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.db.models import Count, Q
+from django.db.models import Count, Q , F
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CommentForm, InviteMemberForm, TaskForm, TaskListForm
 from .models import Membership, Task, TaskList
 
 
-@login_required
-def dashboard(request):
-    task_lists = TaskList.objects.filter(
-        pk__in=Membership.objects.filter(user=request.user).values("task_list")
+def _user_lists(user):
+    return TaskList.objects.filter(
+        pk__in=Membership.objects.filter(user=user).values("task_list")
     ).annotate(
         member_count=Count("memberships", distinct=True),
         task_total=Count("tasks", distinct=True),
@@ -21,13 +20,59 @@ def dashboard(request):
             distinct=True,
         ),
     )
-    assigned_tasks = Task.objects.filter(assignee=request.user).exclude(
-        status=Task.Status.DONE
+
+
+def _user_tasks(user):
+    return (
+        Task.objects.filter(assignee=user)
+        .select_related("task_list")
+        .order_by(F("due_at").asc(nulls_last=True), "-created_at")
     )
+
+
+@login_required
+def dashboard(request):
+    lists = _user_lists(request.user)
+    my_tasks = _user_tasks(request.user)
+    open_tasks = my_tasks.exclude(status=Task.Status.DONE)
     return render(
         request,
         "tasks/dashboard.html",
-        {"task_lists": task_lists, "assigned_tasks": assigned_tasks},
+        {
+            "list_count": lists.count(),
+            "recent_lists": lists[:3],
+            "open_count": open_tasks.count(),
+            "done_count": my_tasks.filter(status=Task.Status.DONE).count(),
+            "upcoming_tasks": open_tasks[:5],
+        },
+    )
+
+
+@login_required
+def list_index(request):
+    return render(
+        request,
+        "tasks/list_index.html",
+        {"task_lists": _user_lists(request.user)},
+    )
+
+
+@login_required
+def my_tasks(request):
+    tasks = _user_tasks(request.user)
+    status = request.GET.get("status", "")
+    if status in Task.Status.values:
+        tasks = tasks.filter(status=status)
+    else:
+        status = ""
+    return render(
+        request,
+        "tasks/my_tasks.html",
+        {
+            "tasks": tasks,
+            "statuses": Task.Status.choices,
+            "current_status": status,
+        },
     )
 
 

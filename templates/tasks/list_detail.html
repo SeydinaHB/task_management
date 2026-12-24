@@ -35,7 +35,7 @@
             {% if task.due_at %}· échéance {{ task.due_at|date:"d/m/Y" }}{% endif %}
           </p>
         </div>
-        <span class="status-pill">{{ task.get_status_display }}</span>
+       <span class="status-pill status-{{ task.status }}">
       </div>
     {% empty %}
       <div class="placeholder-row">Aucune tâche dans cette liste pour le moment.</div>

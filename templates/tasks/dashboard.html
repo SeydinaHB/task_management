@@ -1,31 +1,50 @@
 {% extends "base.html" %}
 
-{% block title %}Overview · Taskspace{% endblock %}
+{% block title %}Accueil · Taskspace{% endblock %}
 
 {% block content %}
 <div class="page-heading">
   <div>
-    <p class="eyebrow">Workspace overview</p>
-    <h1>Keep the team moving</h1>
-    <p class="intro">Organize work into lists, assign owners, and follow progress together.</p>
+    <p class="eyebrow">Vue d'ensemble</p>
+    <h1>Bonjour {{ user.username }}</h1>
+    <p class="intro">Voici un aperçu de ton espace de travail.</p>
   </div>
   <a href="{% url 'list_create' %}">+ Nouvelle liste</a>
 </div>
 
+<section aria-labelledby="stats-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">En chiffres</p>
+      <h2 id="stats-heading">Mon activité</h2>
+    </div>
+  </div>
+  <div class="card-grid">
+    <div class="placeholder-card stat">
+      <h3>{{ list_count }}</h3>
+      <p>liste{{ list_count|pluralize }}</p>
+    </div>
+    <div class="placeholder-card stat">
+      <h3>{{ open_count }}</h3>
+      <p>tâche{{ open_count|pluralize }} à traiter</p>
+    </div>
+    <div class="placeholder-card stat">
+      <h3>{{ done_count }}</h3>
+      <p>tâche{{ done_count|pluralize }} terminée{{ done_count|pluralize }}</p>
+    </div>
+  </div>
+</section>
 <section aria-labelledby="lists-heading">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">Shared work</p>
-      <h2 id="lists-heading">Task lists</h2>
+      <p class="eyebrow">Travail partagé</p>
+      <h2 id="lists-heading">Listes récentes</h2>
     </div>
-    <span class="section-hint">Lists available to this member</span>
+    <a href="{% url 'list_index' %}">Voir toutes mes listes</a>
   </div>
   <div class="card-grid">
-    {% for task_list in task_lists %}
-      <div class="placeholder-card">
-        <h3><a href="{% url 'list_detail' task_list.pk %}">{{ task_list.name }}</a></h3>        <p>{{ task_list.description|default:"Aucune description." }}</p>
-        <p>{{ task_list.member_count }} membre{{ task_list.member_count|pluralize }}</p>
-        <p>{{ task_list.task_done }} sur {{ task_list.task_total }} tâche{{ task_list.task_total|pluralize }} terminée{{ task_list.task_done|pluralize }}</p>      </div>
+    {% for task_list in recent_lists %}
+      {% include "tasks/_list_card.html" %}
     {% empty %}
       <div class="placeholder-card muted">
         <h3>Aucune liste pour le moment</h3>
@@ -38,17 +57,15 @@
 <section class="panel" aria-labelledby="assigned-heading">
   <div class="section-heading compact">
     <div>
-      <p class="eyebrow">Personal queue</p>
-      <h2 id="assigned-heading">Assigned to me</h2>
+      <p class="eyebrow">File personnelle</p>
+      <h2 id="assigned-heading">Prochaines tâches</h2>
     </div>
+    <a href="{% url 'my_tasks' %}">Voir toutes mes tâches</a>
   </div>
-  {% for task in assigned_tasks %}
-    <div class="placeholder-row">
-      {{ task.title }} · {{ task.get_status_display }}
-      {% if task.due_at %}· échéance {{ task.due_at|date:"d/m/Y" }}{% endif %}
-    </div>
+  {% for task in upcoming_tasks %}
+    {% include "tasks/_task_row.html" %}
   {% empty %}
-    <div class="placeholder-row">Aucune tâche qui t'est attribuée.</div>
+    <div class="placeholder-row">Aucune tâche à traiter.</div>
   {% endfor %}
 </section>
 {% endblock %}

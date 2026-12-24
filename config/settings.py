@@ -1,13 +1,11 @@
-from pathlib import Path
+import os
+from pathlib import Path 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ⚠️ Garde la SECRET_KEY générée dans TON fichier
-SECRET_KEY = 'django-insecure-5bv&bk#am9t%0bm@y7vu_jfjs5)1820x46gryi&*+q1*_4c^3r'
-
-DEBUG = True
-
-ALLOWED_HOSTS = []
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "cle-de-developpement-a-ne-pas-utiliser-en-production")
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 
 INSTALLED_APPS = [

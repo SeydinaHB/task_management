@@ -1,0 +1,7 @@
+<div class="task-row">
+  <div>
+    <a class="task-title" href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+    <p>{{ task.task_list.name }}{% if task.due_at %} · échéance {{ task.due_at|date:"d/m/Y" }}{% endif %}</p>
+  </div>
+  <span class="status-pill status-{{ task.status }}">{{ task.get_status_display }}</span>
+</div>

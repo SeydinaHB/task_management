@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Mes tâches · Taskspace{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">File personnelle</p>
+    <h1>Mes tâches</h1>
+    <p class="intro">Les tâches qui te sont attribuées, les échéances les plus proches en premier.</p>
+  </div>
+</div>
+
+<nav aria-label="Filtrer par statut">
+  <a href="{% url 'my_tasks' %}" {% if not current_status %}aria-current="page"{% endif %}>Toutes</a>
+  {% for value, label in statuses %}
+    · <a href="{% url 'my_tasks' %}?status={{ value }}" {% if value == current_status %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<section class="panel" aria-label="Liste des tâches">
+  {% for task in tasks %}
+    {% include "tasks/_task_row.html" %}
+  {% empty %}
+    <div class="placeholder-row">Aucune tâche à afficher.</div>
+  {% endfor %}
+</section>
+{% endblock %}
